@@ -19,9 +19,9 @@ if not current_platform.is_rocm():
         allow_module_level=True,
     )
 
-from vllm.platforms.rocm import on_gfx115x  # noqa: E402
+from vllm.platforms.rocm import on_gfx115x, on_gfx1201  # noqa: E402
 
-if not on_gfx115x():
+if not (on_gfx115x() or on_gfx1201()):
     pytest.skip(
         reason="rdna35_gdn_chunked is RDNA3.5 only.",
         allow_module_level=True,

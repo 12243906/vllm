@@ -26,9 +26,9 @@ def is_hip_gdn_available() -> bool:
     ):
         return False
     # Imported here so a non-ROCm platform never pays for it.
-    from vllm.platforms.rocm import on_gfx115x
+    from vllm.platforms.rocm import on_gfx115x, on_gfx1201
 
-    return on_gfx115x()
+    return on_gfx115x() or on_gfx1201()
 
 
 def is_hip_gdn_supported(

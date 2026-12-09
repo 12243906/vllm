@@ -143,7 +143,7 @@ TORCH_LIBRARY_EXPAND(TORCH_EXTENSION_NAME, rocm_ops) {
       "                bool use_interleaved_v_cache=False) -> ()");
   rocm_ops.impl("paged_attention", torch::kCUDA, &paged_attention);
 
-#ifdef VLLM_ROCM_GFX115X
+#if defined(VLLM_ROCM_GFX115X) || defined(VLLM_ROCM_GFX120X)
   rocm_ops.def(
       "rdna35_gdn_chunked(Tensor q, Tensor k, Tensor v, Tensor g, Tensor beta, "
       "Tensor? initial_state, Tensor cu_seqlens, Tensor! out, "

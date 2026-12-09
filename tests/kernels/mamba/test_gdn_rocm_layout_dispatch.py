@@ -305,13 +305,14 @@ def _make_backend_config(
     )
 
 
-def _resolve_prefill_backend(config, *, gfx1151: bool = True, available: bool = True):
+def _resolve_prefill_backend(config, *, gfx1151: bool = True, gfx1201: bool = False, available: bool = True):
     # Imported here: vllm.platforms.rocm resolves the GPU arch on import.
     import vllm.platforms.rocm as rocm_platform
 
     with (
         patch.object(rocm_platform, "on_mi3xx", return_value=False),
         patch.object(rocm_platform, "on_gfx1151", return_value=gfx1151),
+        patch.object(rocm_platform, "on_gfx1201", return_value=gfx1201),
         patch.object(
             qwen_gdn_linear_attn, "is_hip_gdn_available", return_value=available
         ),
@@ -333,6 +334,15 @@ def test_auto_prefill_backend_stays_on_triton_off_gfx1151():
     )
     assert _resolve_prefill_backend(_make_backend_config("hip"), gfx1151=False) == (
         "hip"
+    )
+    
+
+def test_auto_prefill_backend_selected_on_gfx1201():
+    assert (
+        _resolve_prefill_backend(
+            _make_backend_config("auto"), gfx1151=False, gfx1201=True
+        )
+        == "hip"
     )
 
 

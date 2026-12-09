@@ -312,7 +312,7 @@ def _resolve_gdn_prefill_backend(
                 return backend, "triton"
             return backend, "hip"
         if backend == "auto":
-            from vllm.platforms.rocm import on_gfx1151, on_mi3xx
+            from vllm.platforms.rocm import on_gfx1151, on_gfx1201, on_mi3xx
 
             if (
                 on_mi3xx()
@@ -323,7 +323,7 @@ def _resolve_gdn_prefill_backend(
             ):
                 return backend, "aiter_flydsl"
             if (
-                on_gfx1151()
+                (on_gfx1151() or on_gfx1201())
                 and not _hip_gdn_unsupported_reasons(
                     vllm_config, head_k_dim, head_v_dim
                 )

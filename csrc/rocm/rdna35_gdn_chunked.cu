@@ -1,3 +1,4 @@
+
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 //
@@ -51,8 +52,9 @@
 #include <string>
 #include <type_traits>
 
-#if defined(__HIPCC__) && (defined(__gfx1150__) || defined(__gfx1151__) || \
-                           defined(__gfx1152__) || defined(__gfx1153__))
+#if defined(__HIPCC__) &&                                                    \
+    (defined(__gfx1150__) || defined(__gfx1151__) || defined(__gfx1152__) || \
+     defined(__gfx1153__) || defined(__gfx1200__) || defined(__gfx1201__))
   #define __HIP__RDNA35__
 #endif
 
@@ -169,7 +171,7 @@ __device__ __forceinline__ uint16_t gdn_store(float f) {
   // while the other three have 1024, where the same request caps at 64 and
   // spills 32 registers per thread.  Asking those for 8 gives 100 registers and
   // no spill, at one block per WGP.
-  #if defined(__gfx1151__)
+  #if defined(__gfx1151__) || defined(__gfx1200__) || defined(__gfx1201__)
     #define GDN_MIN_WAVES_PER_SIMD 16
   #else
     #define GDN_MIN_WAVES_PER_SIMD 8
@@ -603,7 +605,8 @@ void rdna35_gdn_chunked(torch::Tensor& q, torch::Tensor& k, torch::Tensor& v,
   const std::string arch(props->gcnArchName);  // e.g. "gfx1151:xnack-"
   TORCH_CHECK(
       arch.rfind("gfx1150", 0) == 0 || arch.rfind("gfx1151", 0) == 0 ||
-          arch.rfind("gfx1152", 0) == 0 || arch.rfind("gfx1153", 0) == 0,
+          arch.rfind("gfx1152", 0) == 0 || arch.rfind("gfx1153", 0) == 0 ||
+          arch.rfind("gfx1200", 0) == 0 || arch.rfind("gfx1201", 0) == 0,
       "rdna35_gdn_chunked is RDNA3.5-only (wave32 + DPP); device is ", arch);
   TORCH_CHECK(props->warpSize == GDN_WAVE,
               "rdna35_gdn_chunked requires wave32; device reports warpSize ",
